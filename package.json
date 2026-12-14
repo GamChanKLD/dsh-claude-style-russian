@@ -1,7 +1,7 @@
 {
-  "name": "dsh-claude-style",
-  "description": "Claude Code Desktop theme for DeepSeek Harness (dsh) web GUI — visual & interaction overhaul",
-  "version": "0.23.2",
+  "name": "dsh-claude-style-russian",
+  "description": "Russian fork of the Claude Code Desktop theme for DeepSeek Harness (dsh) web GUI — visual & interaction overhaul with Cyrillic typefaces",
+  "version": "0.23.3",
   "type": "module",
   "main": "lib/host/index.js",
   "icon": "lib/claude-mark.svg",
@@ -84,11 +84,11 @@
   "author": "Nwflower",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Nwflower/dsh-claude-style.git"
+    "url": "git+https://github.com/GamChanKLD/dsh-claude-style-russian.git"
   },
-  "homepage": "https://github.com/Nwflower/dsh-claude-style#readme",
+  "homepage": "https://github.com/GamChanKLD/dsh-claude-style-russian#readme",
   "bugs": {
-    "url": "https://github.com/Nwflower/dsh-claude-style/issues"
+    "url": "https://github.com/GamChanKLD/dsh-claude-style-russian/issues"
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-client-ui-primitives": ">=0.2.2-rc.3",

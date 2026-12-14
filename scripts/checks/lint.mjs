@@ -404,7 +404,7 @@ const SPEC_REFUSED = [
 const SPEC_WATCHES = new RegExp(`\\bvi\\.spyOn\\s*\\(|\\bvi\\[\\s*['"]spyOn['"]\\s*\\]\\s*\\(|\\.prototype\\.\\w+\\s*=(?!=)`)
 /** A host mark spelled out: a skin mark, a host attribute, a host's hashed class name. */
 const SPEC_SPELLED = [
-  { pattern: /(?<![@\w])(?:data-)?dsh-claude-(?!style\/)[a-z][\w-]*/, what: 'a skin mark; read it from packages/testing/data/surface.json' },
+  { pattern: /(?<![@\w])(?:data-)?dsh-claude-(?!style(?:-russian)?\/)[a-z][\w-]*/, what: 'a skin mark; read it from packages/testing/data/surface.json' },
   { pattern: /['"`[]data-(?!test-)[a-z][\w-]*/, what: 'a host attribute; read it from packages/contracts (by constant or by table id)' },
   { pattern: /['"`]\.?_[A-Za-z]+_[A-Za-z0-9]+(?:_\d+)?['"`]/, what: 'a host class name; read it from the engine\'s part tables' },
 ]

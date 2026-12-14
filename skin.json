@@ -1,10 +1,10 @@
 {
   "id": "claude-style",
-  "name": "Claude Code Style",
-  "tagline": "Claude Code Desktop 深度定制化主题",
+  "name": "Claude Code Style Russian",
+  "tagline": "Тема в стиле Claude Code Desktop для DeepSeek Harness",
   "accent": "#d97757",
   "bodyAttr": "data-dsh-claude-style",
-  "package": "dsh-claude-style",
+  "package": "dsh-claude-style-russian",
   "wiring": {
     "id": "ui-skin-claude-style"
   }

@@ -484,7 +484,7 @@ export class SessionRewind {
     if (!Number.isSafeInteger(messageSeq) || messageSeq <= 0 || !Number.isSafeInteger(turn) || turn <= 0) {
       throw new Error('session rewind: invalid message boundary')
     }
-    const events = await readEvents<SessionEvent>(this.ctx, 'dsh-claude-style', sessionId, 'the rewind plan')
+    const events = await readEvents<SessionEvent>(this.ctx, 'dsh-claude-style-russian', sessionId, 'the rewind plan')
     if (events === null) throw new Error('session rewind: session history is unavailable')
     const turns = events.flatMap(event => event.type === 'turn/start' && typeof event.data?.turn === 'number' && event.data.turn >= turn
       ? [{ number: event.data.turn, seq: event.seq }] : [])
@@ -584,7 +584,7 @@ export class SessionRewind {
     if (request.childSessionId === plan.sessionId || Object.hasOwn(this.document.links, request.childSessionId) || this.conversationFor(request.childSessionId) !== undefined) {
       throw new Error('session rewind: child session id is already registered in lineage')
     }
-    const events = await readEvents<SessionEvent>(this.ctx, 'dsh-claude-style', plan.sessionId, 'the rewind commit')
+    const events = await readEvents<SessionEvent>(this.ctx, 'dsh-claude-style-russian', plan.sessionId, 'the rewind commit')
     const headSeq = events?.at(-1)?.seq ?? -1
     if (events === null || headSeq !== plan.headSeq) {
       // The browser already created this fork; keep it hidden without changing the active source.
