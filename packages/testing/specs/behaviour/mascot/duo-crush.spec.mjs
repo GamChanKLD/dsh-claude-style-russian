@@ -2,7 +2,8 @@
  * The duo puts the crab on the left and keeps Deepy on the right. A still
  * press on the crab for the hold turns into Deepy's leap across the card:
  * the whale lands over the crab, flattens it, and comes back while the crab
- * springs up again. Releasing the press after that never pokes the crab.
+ * springs up again sore and bandaged, then heals back to its usual state.
+ * Releasing the press after that never pokes the crab.
  *
  * @capability mascot
  * @features mascot
@@ -11,7 +12,7 @@
 import { spec } from '../../fixtures/behaviour.mjs'
 
 export default spec({ page: 'automode-hero' }, ({ test }) => {
-  test('the duo sets the crab left of Deepy, and a long press brings Deepy over to flatten the crab', async t => {
+  test('the duo sets the crab left of Deepy, and a long press brings Deepy over to flatten the crab, which then hurts and heals', async t => {
     const CRAB = t.surface('mascot.crab')
     const DEEPY = t.surface('mascot.deepy')
     const CRAB_HIT = t.surface('mascot.crab-hit')
@@ -105,5 +106,22 @@ export default spec({ page: 'automode-hero' }, ({ test }) => {
     }, ANIMATION)
     t.expectThat.equal(after !== null && after.animation !== null && after.animation.startsWith('poke') === false, true, 'letting go after the hold does not poke the crab')
     t.expectThat.equal(after !== null && after.crabTransform === 'none' && after.whaleTransform === 'none', true, 'both characters settle back into their places')
+    t.expectThat.equal(after !== null && after.animation === 'hurt', true, 'the crab is left sore after the landing')
+
+    const hurtAt = Date.now()
+    await t.page.waitForFunction(([crabSelector, animationAttribute]) => {
+      return document.querySelector(crabSelector)?.getAttribute(animationAttribute) === 'heal'
+    }, [CRAB, ANIMATION], { timeout: 10000, polling: 50 })
+    t.expectThat.equal(Date.now() - hurtAt >= 3000, true, 'the crab stays sore for a while before it heals')
+
+    await t.page.waitForFunction(([crabSelector, animationAttribute]) => {
+      const animation = document.querySelector(crabSelector)?.getAttribute(animationAttribute)
+      return animation !== null && animation !== 'hurt' && animation !== 'heal'
+    }, [CRAB, ANIMATION], { timeout: 5000, polling: 50 })
+    const recovered = await t.page.evaluate(([crabSelector, animationAttribute]) => {
+      const animation = document.querySelector(crabSelector)?.getAttribute(animationAttribute)
+      return animation !== null && animation !== 'hurt' && animation !== 'heal'
+    }, [CRAB, ANIMATION])
+    t.expectThat.equal(recovered, true, 'the healed crab goes back to its ordinary animation')
   })
 })

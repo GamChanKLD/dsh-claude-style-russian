@@ -2,24 +2,32 @@ import { motionReduced } from '../../core/prefs'
 
 /** How long the crab is held still before Deepy comes over. */
 export const DUO_HOLD_MS = 600
+/** How long the crab stays sore after Deepy's landing before it heals. */
+export const DUO_INJURY_MS = 4000
 
 /**
  * The two mascots' one shared trick: a long press on the crab sends Deepy
  * over in an arc, flattens the crab under it, and hops Deepy back while the
- * crab springs up again. Every animation is one WAAPI run on the characters'
- * roots (the sprite strips keep their own frame loops), so a cancelled or
- * unmounted pair leaves no inline transform behind.
+ * crab springs up again — sore and bandaged for a while, then healing. Every
+ * animation is one WAAPI run on the characters' roots (the sprite strips keep
+ * their own frame loops), so a cancelled or unmounted pair leaves no inline
+ * transform behind.
  */
 export interface DuoCrush {
   play(crab: HTMLElement, whale: HTMLElement): void
   cancel(): void
 }
 
+export interface DuoCrushHooks {
+  /** The full leap finished by itself, so the crab is left sore where it landed. */
+  after?(crab: HTMLElement, whale: HTMLElement): void
+}
+
 function findHit(root: HTMLElement, selector: string) {
   return root.querySelector<HTMLElement>(selector)
 }
 
-export function createDuoCrush(): DuoCrush {
+export function createDuoCrush(hooks: DuoCrushHooks = {}): DuoCrush {
   let running: { animations: Animation[], restore(): void } | null = null
 
   function stop() {
@@ -90,20 +98,15 @@ export function createDuoCrush(): DuoCrush {
     running = current
     const total = animations[0]
     let finished = false
-    const end = () => {
+    const end = (completed: boolean) => {
       if (finished) return
       finished = true
-      if (running === current) {
-        running = null
-        current.restore()
-      }
+      if (running !== current) return
+      running = null
+      current.restore()
+      if (completed) hooks.after?.(crab, whale)
     }
-    total.finished.then(end, () => {
-      if (running === current) {
-        running = null
-        current.restore()
-      }
-    })
+    total.finished.then(() => end(true), () => end(false))
   }
 
   return { play, cancel: stop }

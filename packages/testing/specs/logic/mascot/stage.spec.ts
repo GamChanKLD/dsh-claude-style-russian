@@ -63,6 +63,30 @@ test('a reaction outranks everything until it has played', () => {
   expect(stage.reaction).toBeNull()
 })
 
+test('a hurt crab plays its sore loop, heals once, and only then returns to its state', () => {
+  const stage = freshStage(0)
+  stage.injury = { until: 4000 }
+  expect(decideStage(stage, 10, THINKING, around()).key).toBe('hurt')
+  expect(decideStage(stage, 3999, THINKING, around()).key).toBe('hurt')
+  expect(decideStage(stage, 4000, THINKING, around()).key).toBe('heal')
+  expect(decideStage(stage, 4200, THINKING, around()).mode).toBe('once')
+  expect(stage.injury).not.toBeNull()
+  finishStage(stage, 'heal', 6000, () => 0)
+  expect(stage.injury).toBeNull()
+  expect(decideStage(stage, 6000, THINKING, around()).key).toBe('thinking')
+})
+
+test('the timer waits for the sore spell to end, and the healing round drives itself', () => {
+  const stage = freshStage(0)
+  stage.injury = { until: 4000 }
+  expect(nextDecisionAt(stage, 10, false, () => 400)).toBe(4000)
+  stage.current = { key: 'heal', mode: 'once', priority: 9, start: 4000 }
+  expect(nextDecisionAt(stage, 4000, false, () => 400)).toBe(4400)
+  stage.injury = null
+  stage.current = null
+  expect(nextDecisionAt(stage, 4000, false, () => 400)).toBe(Infinity)
+})
+
 test('a quiet minute puts it to sleep, work wakes it, and a wake plays once', () => {
   const stage = freshStage(0)
   expect(decideStage(stage, SLEEP_AFTER_MS - 1, IDLE, around(false)).key).toBe('idle')

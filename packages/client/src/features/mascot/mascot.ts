@@ -3,7 +3,7 @@ import { readPrefs, resolveMascot } from '../../core/prefs'
 import { createMascotCrab } from './crab'
 import { createMascotWhaleGirl } from './whale-girl'
 import { createMascotWhale } from './whale'
-import { DUO_HOLD_MS, createDuoCrush } from './duo'
+import { DUO_HOLD_MS, DUO_INJURY_MS, createDuoCrush } from './duo'
 import type { HostContext } from '@dsh-claude-style/engine/host'
 import type { FeatureUi } from '../../core/feature'
 import type manifest from './mascot.manifest'
@@ -25,7 +25,9 @@ import type manifest from './mascot.manifest'
  * the chosen one (or the duo's two) is ever on the page.
  */
 export function install(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
-  const crush = createDuoCrush()
+  const crush = createDuoCrush({
+    after() { crab.injure(DUO_INJURY_MS) },
+  })
   const crab = createMascotCrab(ctx, ui, {
     holdMs: DUO_HOLD_MS,
     run(target) {

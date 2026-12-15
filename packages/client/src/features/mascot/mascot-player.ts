@@ -483,6 +483,17 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     step()
   }
 
+  /**
+   * Start the duo's sore spell: the crab hurts for `durationMs`, then heals
+   * once before it goes back to following its state. A character without the
+   * two sheets ignores it.
+   */
+  function injure(durationMs: number) {
+    if (!('hurt' in SHEETS) || !('heal' in SHEETS)) return
+    stage.injury = { until: Date.now() + durationMs }
+    step()
+  }
+
   /** The page shows no stand: the mascot leaves it, and its reading stops. */
   function release() {
     if (stage.timer !== null) clearTimeout(stage.timer)
@@ -510,5 +521,5 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     strip = null
   }
 
-  return { sync, release, onActivity, dispose }
+  return { sync, release, onActivity, dispose, injure }
 }

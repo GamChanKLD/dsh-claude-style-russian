@@ -93,6 +93,8 @@ export const CRAB_SHEETS: Record<string, { frames: number, box: number[], still:
   'building': { frames: 6, box: [15, 19, 28, 17], still: 0 },
   'error': { frames: 24, box: [23, 11, 26, 25], still: 4 },
   'happy': { frames: 32, box: [18, 6, 34, 30], still: 3 },
+  'hurt': { frames: 32, box: [23, 12, 27, 24], still: 4 },
+  'heal': { frames: 32, box: [18, 8, 34, 28], still: 13 },
   'notification': { frames: 16, box: [24, 8, 24, 28], still: 0 },
   'compacting': { frames: 20, box: [21, 20, 30, 16], still: 3 },
   'sleeping': { frames: 32, box: [18, 1, 31, 35], still: 0 },

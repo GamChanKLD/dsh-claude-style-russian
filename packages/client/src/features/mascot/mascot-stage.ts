@@ -20,6 +20,8 @@ export interface MascotStage {
   moment: (MascotLevel & { until: number }) | null
   queued: MascotMoment | null
   reaction: { key: string, mode: PlayMode, fresh: boolean } | null
+  /** The duo's sore spell: hurt until `until`, then one round of healing. */
+  injury: { until: number } | null
   extra: string | null
   waking: boolean
   asleep: boolean
@@ -57,6 +59,8 @@ export const MOMENTS: Record<MascotMoment, MascotLevel & { holdMs: number }> = {
 }
 /** A reaction outranks every state: it answers the reader's own hand. */
 export const REACTION_PRIORITY = 10
+/** The sore crab sits below a reaction so a poke still reaches it. */
+export const INJURY_PRIORITY = 9
 
 /**
  * One object for everything the mascot does on a page, replaced whole when it
@@ -72,6 +76,7 @@ export function freshStage(now: number): MascotStage {
     moment: null,
     queued: null,
     reaction: null,
+    injury: null,
     extra: null,
     waking: false,
     asleep: false,
@@ -115,6 +120,14 @@ export function decideStage(stage: MascotStage, now: number, level: MascotLevel,
     stage.queued = null
   }
   if (stage.reaction !== null) return { key: stage.reaction.key, mode: stage.reaction.mode, priority: REACTION_PRIORITY }
+  if (stage.injury !== null) {
+    stage.asleep = false
+    stage.waking = false
+    stage.extra = null
+    stage.quietSince = now
+    if (now < stage.injury.until) return { key: 'hurt', mode: 'loop', priority: INJURY_PRIORITY }
+    return { key: 'heal', mode: 'once', priority: INJURY_PRIORITY }
+  }
   const held = stage.moment
   const pick = held !== null && held.priority >= level.priority ? held : level
   if (pick.state !== 'idle') {
@@ -148,6 +161,10 @@ export function finishStage(stage: MascotStage, key: string, now: number, random
     stage.nextExtraAt = now + EXTRA_MIN_MS + random() * EXTRA_SPAN_MS
   }
   if (key === 'waking') stage.waking = false
+  if (key === 'heal' && stage.injury !== null && now >= stage.injury.until) {
+    stage.injury = null
+    stage.quietSince = now
+  }
 }
 
 /**
@@ -173,6 +190,7 @@ export function switchSettles(stage: MascotStage, next: MascotPick, now: number)
 export function nextDecisionAt(stage: MascotStage, now: number, waitSettle: boolean, playMs: (key: string) => number) {
   let at = Infinity
   if (stage.moment !== null) at = Math.min(at, stage.moment.until)
+  if (stage.injury !== null && now < stage.injury.until) at = Math.min(at, stage.injury.until)
   if (waitSettle && stage.current !== null) at = Math.min(at, stage.current.start + MIN_SHOW_MS)
   if (stage.current !== null && stage.current.mode === 'once' && stage.current.done !== true) {
     at = Math.min(at, stage.current.start + playMs(stage.current.key))

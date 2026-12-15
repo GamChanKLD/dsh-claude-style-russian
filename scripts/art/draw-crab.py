@@ -14,7 +14,11 @@ LEGACY_BODY = os.path.join(OUT, 'crab-laptop-body.png')
 LEGACY_INK = os.path.join(OUT, 'crab-laptop-ink.png')
 
 W, H = 52, 36
-COLOURS = {'A': (0xd9, 0x77, 0x57, 255), 'B': (0x14, 0x14, 0x13, 255), 'C': (0xb9, 0x60, 0x3f, 255)}
+COLOURS = {
+    'A': (0xd9, 0x77, 0x57, 255), 'B': (0x14, 0x14, 0x13, 255), 'C': (0xb9, 0x60, 0x3f, 255),
+    # The beige plaster the duo leaves on the crab after Deepy lands on it.
+    'D': (0xf5, 0xe3, 0xca, 255), 'P': (0xe0, 0xc0, 0x9a, 255),
+}
 # The preview's stand-ins for the page: CRAB_FRAME_MS, the light canvas, the
 # tertiary label ink the stylesheet fills the ink mask with, and the
 # enlargement.
@@ -67,6 +71,7 @@ GLYPHS = {
     'note': ['.###', '.#.#', '.#..', '.#..', '##..', '##..'],
     'note-small': ['.#', '.#', '##'],
     'spark': ['.#.', '###', '.#.'],
+    'plus': ['..#..', '..#..', '#####', '..#..', '..#..'],
     'dot': ['##', '##'],
     'small': ['#'],
     'x': ['#.#', '.#.', '#.#'],
@@ -404,6 +409,62 @@ def happy():
     return frames, 3
 
 
+def plaster(f, dx=0, dy=0):
+    """A beige sticking plaster across the crab's forehead, clear of both eyes."""
+    c, r = C0 + dx, R0 + dy
+    x, y = c + 4, r + 1
+    f.rect(x, y, 7, 3, 'D')
+    f.rect(x + 2, y + 1, 3, 1, 'P')
+    for corner in ((x, y), (x + 6, y), (x, y + 2), (x + 6, y + 2)):
+        f.put(corner[0], corner[1], 'A')
+
+
+def hurt():
+    """Staggering with crossed eyes and a plaster, still sore from the landing."""
+    frames = []
+    shakes = [0, -1, -1, 0, 1, 1, 0, 0]
+    for step in range(32):
+        shake = shakes[step % len(shakes)]
+        f = new(dx=shake, eyes='x', left='down' if step % 8 < 4 else 'rest', right='rest',
+                legs='stepA' if step % 2 else 'stepB')
+        plaster(f, dx=shake)
+        f.glyph(C0 + (4 if step % 16 < 8 else 19) + shake, R0 - 7 - step % 4 // 2,
+                GLYPHS['spark'] if step % 8 < 4 else GLYPHS['small'])
+        frames.append(f)
+    return frames, 4
+
+
+def heal():
+    """The plaster goes, the crab winces, then hops up healthy among little crosses."""
+    frames = []
+    lifts = [0, -1, -3, -4, -3, -1, 0, 0, 1, -1, -3, -4, -3, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    for step in range(32):
+        if step < 4:
+            shake = [0, -1, 0, 1][step]
+            f = new(dx=shake, eyes='x', left='down', right='rest')
+            plaster(f, dx=shake)
+        elif step < 9:
+            f = new(dy=1, eyes='shut', left='down', right='rest')
+            plaster(f)
+        else:
+            lift = lifts[step - 9]
+            eyes = 'shut' if step == 9 else 'open' if step == 10 else 'happy'
+            up = lift < 0
+            f = new(dy=lift, eyes=eyes, left='high' if up else 'rest', right='high' if up else 'rest',
+                    legs='dangle' if lift <= -3 else 'stand')
+            if step < 12:
+                plaster(f, dy=lift)
+            if step >= 11:
+                if step % 4 < 2:
+                    f.glyph(C0 - 8, R0 - 7 + lift // 2, GLYPHS['plus'])
+                    f.glyph(C0 + 22, R0 - 10 + lift // 2, GLYPHS['plus'])
+                else:
+                    f.glyph(C0 - 10, R0 - 10 + lift // 2, GLYPHS['spark'])
+                    f.glyph(C0 + 21, R0 - 5 + lift // 2, GLYPHS['plus'])
+        frames.append(f)
+    return frames, 13
+
+
 def notification():
     frames = []
     for step in range(16):
@@ -506,6 +567,8 @@ ANIMATIONS = {
     'building': building,
     'error': error,
     'happy': happy,
+    'hurt': hurt,
+    'heal': heal,
     'notification': notification,
     'compacting': compacting,
     'sleeping': sleeping,
