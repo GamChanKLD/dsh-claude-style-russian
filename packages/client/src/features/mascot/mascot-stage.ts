@@ -29,7 +29,7 @@ export interface MascotStage {
   animation: Animation | null
   timer: ReturnType<typeof setTimeout> | null
   clicks: number[]
-  press: { id: number, x: number, y: number, lifted: boolean } | null
+  press: { id: number, x: number, y: number, lifted: boolean, longPressed: boolean } | null
 }
 
 /**

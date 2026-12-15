@@ -1,0 +1,25 @@
+/* ── The duo ─────────────────────────────────────────────────────────────────
+   In the duo Deepy keeps its right-hand place, and the crab takes the left.
+   The crab's sheets carry a 24-cell empty left margin for its claws and its
+   props, so the root is set 40px past the card's left edge (48px margin minus
+   the 8px inset the other characters keep). Everything else — the anchor, the
+   whale's right-hand placement and both characters' sheets — is owned by
+   mascot-frame.css, whale.css and crab.css. */
+
+body[data-dsh-claude-style][data-dsh-claude-mascot="duo"] .dsh-claude-crab {
+  right: auto;
+  left: -40px;
+}
+
+/* A stack or a panel spans the whole column, so the crab starts at the edge
+   the single crab takes from the right, moved to the left and set the same
+   40px ahead of the art. */
+body[data-dsh-claude-style][data-dsh-claude-mascot="duo"] [data-dsh-claude-crab-anchor="stack"] > .dsh-claude-crab {
+  right: auto;
+  left: calc(max(var(--dsh-composer-side-clearance, 16px), (100% - var(--dsh-composer-card-max-width, 100%)) / 2) - 40px);
+}
+
+body[data-dsh-claude-style][data-dsh-claude-mascot="duo"] [data-dsh-claude-crab-anchor="panel"] > .dsh-claude-crab {
+  right: auto;
+  left: calc(max(var(--dsh-composer-side-clearance, 16px) + 16px, (100% - var(--dsh-chat-content-width, 100%)) / 2) - 40px);
+}

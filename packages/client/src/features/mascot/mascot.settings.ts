@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { DEPLOY_ROOT, assetUrlUnder } from '@dsh-claude-style/contracts/routes'
 import { CRAB_IDLE_SHEET_URL, DEEPY_SHEET_URLS, WHALE_GIRL_SHEET_URLS } from 'virtual:dsh-claude-style/generated'
-import { MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_OFF, MASCOT_WHALEGIRL } from '../../constants'
+import { MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_DUO, MASCOT_OFF, MASCOT_WHALEGIRL } from '../../constants'
 import { pageHidden, subscribePageHidden } from '../../core/page-visibility'
 import { resolveMascot } from '../../core/prefs'
 import { useMotionReduced } from '../../shared/page-state'
@@ -27,6 +27,7 @@ export const controls: SettingsControlsOf<typeof manifest> = {
 }
 
 type CharacterId = typeof MASCOT_CRAB | typeof MASCOT_DEEPY | typeof MASCOT_WHALEGIRL
+type MascotChoice = CharacterId | typeof MASCOT_DUO
 
 interface CharacterSpec {
   readonly id: CharacterId
@@ -64,9 +65,9 @@ function frameTranslate(spec: CharacterSpec, frame: number) {
   return `translate(${x}px, ${y}px)`
 }
 
-function MascotSpritePreview(props: { spec: CharacterSpec, reduced: boolean }) {
+function MascotSpriteWindow(props: { spec: CharacterSpec, reduced: boolean }) {
   const { spec, reduced } = props
-  const stageRef = React.useRef<HTMLSpanElement | null>(null)
+  const windowRef = React.useRef<HTMLSpanElement | null>(null)
   const stripRef = React.useRef<HTMLSpanElement | null>(null)
   const columns = spec.sheet.columns ?? 8
   const cellW = spec.sheet.box[2] + spec.gutter * 2
@@ -101,7 +102,7 @@ function MascotSpritePreview(props: { spec: CharacterSpec, reduced: boolean }) {
       hidden = nextHidden
       syncPlayback()
     })
-    const stage = stageRef.current
+    const stage = windowRef.current
     let observer: IntersectionObserver | null = null
     if (stage !== null && typeof IntersectionObserver === 'function') {
       observer = new IntersectionObserver(entries => {
@@ -135,12 +136,29 @@ function MascotSpritePreview(props: { spec: CharacterSpec, reduced: boolean }) {
 
   return React.createElement(
     'span',
-    { ref: stageRef, className: 'dsh-claude-mascot-card-stage', 'data-mascot': spec.id, 'aria-hidden': 'true' },
-    React.createElement(
-      'span',
-      { className: 'dsh-claude-mascot-card-window', style: windowStyle },
-      React.createElement('span', { ref: stripRef, className: 'dsh-claude-mascot-card-strip', 'data-mascot': spec.id, style: stripStyle }),
-    ),
+    { ref: windowRef, className: 'dsh-claude-mascot-card-window', 'data-mascot': spec.id, style: windowStyle },
+    React.createElement('span', { ref: stripRef, className: 'dsh-claude-mascot-card-strip', 'data-mascot': spec.id, style: stripStyle }),
+  )
+}
+
+function MascotSpritePreview(props: { spec: CharacterSpec, reduced: boolean }) {
+  const { spec, reduced } = props
+  return React.createElement(
+    'span',
+    { className: 'dsh-claude-mascot-card-stage', 'data-mascot': spec.id, 'aria-hidden': 'true' },
+    React.createElement(MascotSpriteWindow, { spec, reduced }),
+  )
+}
+
+/** The duo's card shows the two characters side by side, in their on-page order. */
+function MascotDuoPreview(props: { reduced: boolean }) {
+  const crab = { ...CHARACTERS[0], cellPx: 1.75 }
+  const whale = { ...CHARACTERS[1], cellPx: 1.75 }
+  return React.createElement(
+    'span',
+    { className: 'dsh-claude-mascot-card-stage dsh-claude-mascot-duo-stage', 'data-mascot': 'duo', 'aria-hidden': 'true' },
+    React.createElement(MascotSpriteWindow, { spec: crab, reduced: props.reduced }),
+    React.createElement(MascotSpriteWindow, { spec: whale, reduced: props.reduced }),
   )
 }
 
@@ -164,31 +182,35 @@ function MascotPicker(props: SettingsRowView) {
 
   const following = prefs.mascot === MASCOT_BRAND
   const active = resolveMascot(prefs)
-  const pick = (id: CharacterId) => { if (!disabled) write({ mascot: id }) }
+  const pick = (id: MascotChoice) => { if (!disabled) write({ mascot: id }) }
   const follow = () => { if (!disabled) write({ mascot: MASCOT_BRAND }) }
+  const choices: readonly { id: MascotChoice, labelKey: CopyKey, preview: React.ReactNode }[] = [
+    ...CHARACTERS.map(spec => ({ id: spec.id, labelKey: spec.labelKey, preview: React.createElement(MascotSpritePreview, { spec, reduced }) })),
+    { id: MASCOT_DUO, labelKey: 'mascotDuo', preview: React.createElement(MascotDuoPreview, { reduced }) },
+  ]
 
   return React.createElement(
     'div',
     { className: `${PREVIEW_PICKER_CLASS} dsh-claude-mascot-cards`, role: 'group', 'aria-label': copy('mascotTitle') },
-    CHARACTERS.map(spec => {
-      const selected = spec.id === active
-      const label = copy(spec.labelKey)
+    choices.map(choice => {
+      const selected = choice.id === active
+      const label = copy(choice.labelKey)
       return React.createElement(
         'div',
         {
-          key: spec.id,
+          key: choice.id,
           className: `${PREVIEW_CARD_CLASS} dsh-claude-mascot-card`,
           role: 'button',
           tabIndex: disabled ? -1 : 0,
-          'data-mascot': spec.id,
+          'data-mascot': choice.id,
           'data-active': selected ? '' : undefined,
           'aria-pressed': selected ? 'true' : 'false',
           'aria-disabled': disabled ? 'true' : undefined,
           'aria-label': label,
-          onClick: () => { if (!selected) pick(spec.id) },
-          onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => activateOnCardKey(event, () => { if (!selected) pick(spec.id) }),
+          onClick: () => { if (!selected) pick(choice.id) },
+          onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => activateOnCardKey(event, () => { if (!selected) pick(choice.id) }),
         },
-        React.createElement(MascotSpritePreview, { spec, reduced }),
+        choice.preview,
         React.createElement('span', { className: 'dsh-claude-settings-card-label' }, label),
         React.createElement(
           'span',

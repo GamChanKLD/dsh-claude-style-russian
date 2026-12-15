@@ -1,5 +1,5 @@
 /**
- * The mascot settings row shows an on/off switch in its header and three
+ * The mascot settings row shows an on/off switch in its header and four
  * character preview cards below it while enabled: following the theme marks
  * the active brand's character as following the theme, pinning a character
  * offers a button to follow the theme again, and turning the switch off
@@ -44,11 +44,11 @@ async function readMascotSettings(t) {
 }
 
 export default spec({ page: 'settings' }, ({ test }) => {
-  test('the mascot row toggles off cleanly and tracks following vs pinned characters across three cards', async t => {
+  test('the mascot row toggles off cleanly and tracks following vs pinned characters across four cards', async t => {
     await t.prefs({ brand: 'claude', mascot: 'brand' })
     const claudeFollowing = await readMascotSettings(t)
     t.expectThat.equal(claudeFollowing.toggle, 'true', 'the mascot header switch is on while following the theme')
-    t.expectThat.equal(claudeFollowing.cards.map(card => card.id), ['crab', 'deepy', 'whalegirl'], 'three character cards are shown')
+    t.expectThat.equal(claudeFollowing.cards.map(card => card.id), ['crab', 'deepy', 'whalegirl', 'duo'], 'four character cards are shown')
     t.expectThat.equal(claudeFollowing.cards[0], { id: 'crab', pressed: 'true', tag: 'Following theme', reset: null }, 'Crab is active and marked as following the theme under Claude')
     t.expectThat.equal(claudeFollowing.cards[1].pressed, 'false', 'Deepy is not pressed under Claude')
     t.expectThat.equal(claudeFollowing.cards[2].pressed, 'false', 'Whale Girl is not pressed under Claude')
@@ -61,6 +61,11 @@ export default spec({ page: 'settings' }, ({ test }) => {
     const pinned = await readMascotSettings(t)
     t.expectThat.equal(pinned.cards[2], { id: 'whalegirl', pressed: 'true', tag: null, reset: 'Follow theme again' }, 'a pinned character offers the follow-theme reset button')
     t.expectThat.equal(pinned.cards[0].pressed, 'false', 'Crab is no longer pressed while Whale Girl is pinned')
+
+    await t.prefs({ brand: 'claude', mascot: 'duo' })
+    const duo = await readMascotSettings(t)
+    t.expectThat.equal(duo.cards[3], { id: 'duo', pressed: 'true', tag: null, reset: 'Follow theme again' }, 'the duo is offered as a fourth mascot card')
+    t.expectThat.equal(duo.cards[1].pressed, 'false', 'Deepy is not pressed while the duo is pinned')
 
     await t.prefs({ brand: 'claude', mascot: 'off' })
     const off = await readMascotSettings(t)

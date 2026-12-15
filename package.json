@@ -1,7 +1,7 @@
 {
   "name": "dsh-claude-style-russian",
   "description": "Russian fork of the Claude Code Desktop theme for DeepSeek Harness (dsh) web GUI — visual & interaction overhaul with Cyrillic typefaces",
-  "version": "0.23.3",
+  "version": "0.24.0",
   "type": "module",
   "main": "lib/host/index.js",
   "icon": "lib/claude-mark.svg",

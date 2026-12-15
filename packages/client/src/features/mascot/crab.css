@@ -64,4 +64,7 @@ body[data-dsh-claude-style] .dsh-claude-crab-hit {
   height: 32px;
   pointer-events: auto;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }

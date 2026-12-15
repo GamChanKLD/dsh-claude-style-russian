@@ -119,8 +119,10 @@ export const MASCOT_BRAND = 'brand'
 export const MASCOT_CRAB = 'crab'
 export const MASCOT_DEEPY = 'deepy'
 export const MASCOT_WHALEGIRL = 'whalegirl'
+/** Deepy on the right and the crab on the left, with the reader's hand setting the two off. */
+export const MASCOT_DUO = 'duo'
 export const MASCOT_OFF = 'off'
-export const MASCOTS = [MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_WHALEGIRL, MASCOT_OFF] as const
+export const MASCOTS = [MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_WHALEGIRL, MASCOT_DUO, MASCOT_OFF] as const
 /** Where the mascot stands: the home page alone, or the home page and the conversation. */
 export const MASCOT_SCOPE_HOME = 'home'
 export const MASCOT_SCOPE_ALL = 'all'

@@ -75,6 +75,8 @@
     { "id": "mascot.crab-window", "selector": ".dsh-claude-crab-sprite", "feature": "mascot", "sees": "the window the crab's current frame shows through: the frame's crop box, clipping the rest of its sheet" },
     { "id": "mascot.crab-strip", "selector": ".dsh-claude-crab-strip", "feature": "mascot", "sees": "the crab's whole sheet, moved inside its window frame by frame; it paints the colour sheet and its ::after the ink mask" },
     { "id": "mascot.crab-hit", "selector": ".dsh-claude-crab-hit", "feature": "mascot", "sees": "the resting crab's shell, claws and legs: the only part of it that takes the pointer" },
+    { "id": "mascot.deepy", "selector": ".dsh-claude-deepy", "feature": "mascot", "sees": "Deepy, the pixel whale standing on the composer's top edge" },
+    { "id": "mascot.deepy-hit", "selector": ".dsh-claude-deepy-hit", "feature": "mascot", "sees": "Deepy's body: the part of the whale the pointer can reach" },
     { "id": "mascot.bubble", "selector": ".dsh-claude-mascot-bubble", "feature": "mascot", "sees": "the pixel speech bubble over the mascot, holding the account balance and the conversation's cost" },
     { "id": "mascot.bubble-open", "attribute": "data-open", "feature": "mascot", "sees": "the bubble standing open: it has at least one row to show" },
     { "id": "mascot.bubble-row", "selector": ".dsh-claude-mascot-bubble-row", "feature": "mascot", "sees": "one line of the bubble: its label, then its figures" },

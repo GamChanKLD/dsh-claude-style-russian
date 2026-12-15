@@ -20,6 +20,10 @@ body[data-dsh-claude-style] .dsh-claude-mascot-card-stage {
   border-bottom: 1px solid var(--dsw-alias-border-l1);
 }
 
+body[data-dsh-claude-style] .dsh-claude-mascot-duo-stage {
+  gap: 4px;
+}
+
 body[data-dsh-claude-style] .dsh-claude-mascot-card-window {
   position: relative;
   flex: none;
@@ -29,6 +33,10 @@ body[data-dsh-claude-style] .dsh-claude-mascot-card-window {
 /* Deepy's shadow overhang (3px) and Whalegirl's bottom margin (6px at 1px/cell)
    sit below their feet; tucking them lands all three characters on the stage line. */
 body[data-dsh-claude-style] .dsh-claude-mascot-card-stage[data-mascot="deepy"] > .dsh-claude-mascot-card-window {
+  margin-bottom: -3px;
+}
+
+body[data-dsh-claude-style] .dsh-claude-mascot-card-stage[data-mascot="duo"] > .dsh-claude-mascot-card-window[data-mascot="deepy"] {
   margin-bottom: -3px;
 }
 

@@ -3,6 +3,7 @@ import { createMascotPlayer } from './mascot-player'
 import { CRAB_SHEET_URLS } from 'virtual:dsh-claude-style/generated'
 import type { HostContext } from '@dsh-claude-style/engine/host'
 import type { FeatureUi } from '../../core/feature'
+import type { MascotCharacter } from './mascot-player'
 import type manifest from './mascot.manifest'
 
 /**
@@ -20,15 +21,17 @@ import type manifest from './mascot.manifest'
  * so every sheet is ready the moment it is wanted.
  *
  * @param ui - shared handle table (`ui.composer`).
+ * @param longPress - the hold that gives the crab a part in the duo's trick.
  * @returns `{ sync, release, onActivity, dispose }`.
  */
-export function createMascotCrab(ctx: HostContext, ui: FeatureUi<typeof manifest>) {
+export function createMascotCrab(ctx: HostContext, ui: FeatureUi<typeof manifest>, longPress?: MascotCharacter['longPress']) {
   return createMascotPlayer(ctx, ui, {
     name: 'crab',
     sheets: CRAB_SHEETS,
     frameMs: CRAB_FRAME_MS,
     gutter: CRAB_GUTTER,
     extras: ['idle-look', 'idle-wave', 'idle-laptop'],
+    longPress,
     createSheets() {
       return {
         ready: key => Object.prototype.hasOwnProperty.call(CRAB_SHEET_URLS, key),

@@ -1,4 +1,4 @@
-import { MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_WHALEGIRL } from '../../constants'
+import { MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_DUO, MASCOT_WHALEGIRL } from '../../constants'
 import type { FeatureManifest } from '../../core/feature'
 
 export default {
@@ -8,7 +8,7 @@ export default {
   reads: ['composer', 'contextStats', 'model'],
   contracts: ['chat.think-running', 'composer.fallback-panel', 'composer.seat', 'composer.stack', 'conversation.session', 'conversation.session-attribute'],
   pref: 'mascot',
-  prefValues: [MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_WHALEGIRL],
+  prefValues: [MASCOT_BRAND, MASCOT_CRAB, MASCOT_DEEPY, MASCOT_WHALEGIRL, MASCOT_DUO],
   stylesheets: [
     { file: 'mascot-frame.css', rank: 345 },
     { file: 'mascot-preview.css', rank: 346 },
@@ -16,6 +16,7 @@ export default {
     { file: 'whale.css', rank: 360 },
     { file: 'whale-girl.css', rank: 365 },
     { file: 'mascot-bubble.css', rank: 367 },
+    { file: 'duo.css', rank: 368 },
   ],
   settingsRows: [{
     tab: 'appearance',
