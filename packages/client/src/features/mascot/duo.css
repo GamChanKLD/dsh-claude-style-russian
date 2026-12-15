@@ -23,3 +23,14 @@ body[data-dsh-claude-style][data-dsh-claude-mascot="duo"] [data-dsh-claude-crab-
   right: auto;
   left: calc(max(var(--dsh-composer-side-clearance, 16px) + 16px, (100% - var(--dsh-chat-content-width, 100%)) / 2) - 40px);
 }
+
+/* The studio context row stands just above the card, where the duo's crab
+   reaches 72px high from the left. Its single-mascot rule keeps the row's
+   right end clear of the whale, but the crab still covers the left-hand
+   buttons. Lift the whole row by the crab's height and keep it above the
+   characters, so both buttons stay readable and clickable. */
+body[data-dsh-claude-style][data-dsh-claude-mascot="duo"][data-dsh-claude-home-layout="studio"] [data-dsh-claude-part~="composer-hero"][data-dsh-claude-mascot-standing] [data-dsh-claude-part~="hero-workspace-row"] {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 80px;
+}

@@ -84,6 +84,7 @@ GLYPHS = {
     'bubble7-tall': ['..##..', '.#..#.', '#.#..#', '#....#', '#....#', '#....#', '.#..#.', '..##..'],
     'pop': ['....#....', '.#.....#.', '.........', '.........', '#.......#', '.........', '.........', '.#.....#.', '....#....'],
     'pop-wide': ['.....#.....', '...........', '#.........#', '...........', '.....#.....'],
+    'anger': ['##.##', '#.#.#', '.....', '#.#.#', '##.##'],
 }
 
 
@@ -419,6 +420,53 @@ def plaster(f, dx=0, dy=0):
         f.put(corner[0], corner[1], 'A')
 
 
+def angry_brows(f, dx=0, dy=0, squish=0):
+    """Two brows slanting down toward the middle: the crab's long-hold glare."""
+    c, r = C0 + dx, R0 + dy
+    ey = r + 2 + squish
+    f.rect(c, ey - 2, 2, 1, 'B')
+    f.rect(c + 2, ey - 1, 2, 1, 'B')
+    f.rect(c + 12, ey - 1, 2, 1, 'B')
+    f.rect(c + 14, ey - 2, 2, 1, 'B')
+
+
+def fury():
+    """The long hold's anger: glare and stomp, then alternate claw swings.
+    The sheet starts while the whale still presses the crab, so the first
+    nine frames hold their ground; the root animation takes over at frame
+    nine and the swings fall on every fourth frame from there."""
+    frames = []
+    for step in range(32):
+        if step < 9:
+            dx = [0, 0, 0, -1, 0, 1, 0, 0, 0][step]
+            raised = step >= 6
+            f = new(dx=dx, eyes='open', left='high' if raised else 'down',
+                    right='high' if raised else 'down',
+                    legs='stepA' if step % 2 else 'stepB')
+            angry_brows(f, dx=dx)
+            if step >= 3:
+                glyph_at(f, 'anger', C0 + dx + 8, R0 - 3 - step % 2)
+        else:
+            step_in = step - 9
+            near = 'right' if (step_in // 4) % 2 == 0 else 'left'
+            phase = step_in % 4
+            if phase < 2:
+                poses = {near: 'high', 'left' if near == 'right' else 'right': 'up'}
+                dx = 0
+            elif phase == 2:
+                poses = {near: 'down', 'left' if near == 'right' else 'right': 'mid'}
+                dx = 2 if near == 'right' else -2
+            else:
+                poses = {near: 'mid', 'left' if near == 'right' else 'right': 'rest'}
+                dx = 0
+            f = new(dx=dx, eyes='open', left=poses['left'], right=poses['right'],
+                    legs='stepA' if phase < 2 else 'stepB')
+            angry_brows(f, dx=dx)
+            glyph_at(f, 'anger', C0 + dx + 8, R0 - 3 - step % 2)
+        frames.append(f)
+    return frames, 8
+
+
 def hurt():
     """Staggering with crossed eyes and a plaster, still sore from the landing."""
     frames = []
@@ -568,6 +616,7 @@ ANIMATIONS = {
     'error': error,
     'happy': happy,
     'hurt': hurt,
+    'fury': fury,
     'heal': heal,
     'notification': notification,
     'compacting': compacting,

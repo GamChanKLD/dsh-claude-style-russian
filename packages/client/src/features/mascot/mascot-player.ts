@@ -37,14 +37,24 @@ export interface MascotSheets {
  */
 export type MascotName = 'crab' | 'deepy' | 'whalegirl'
 
+/**
+ * One still-press stage. `holdMs` counts from the press start; a later stage
+ * is offered only after the one before it claimed the press, and a claiming
+ * stage keeps the release from becoming a poke.
+ */
+export interface MascotLongPress {
+  holdMs: number
+  run(target: HTMLElement): boolean
+  again?: MascotLongPress
+}
+
 export interface MascotCharacter {
   name: MascotName
   sheets: Record<string, MascotSheet>
   frameMs: number
   gutter?: number
   extras: string[]
-  /** A press held still this long runs `run` once; when `run` claims it, its release is no longer a poke. */
-  longPress?: { holdMs: number, run(target: HTMLElement): boolean }
+  longPress?: MascotLongPress
   createSheets(onReady: () => void): MascotSheets
 }
 
@@ -72,9 +82,10 @@ export interface MascotCharacter {
  *     key the signals, moments, sleep, extras and reactions name); `gutter` the
  *     transparent margin each frame cell carries in the character's sheets, in
  *     logical pixels (absent when they carry none); `extras` the idle extras;
- *     `longPress` gives a still press its own meaning when the hold ends;
+ *     `longPress` gives a still press its own meaning when the hold ends, and
+ *     its `again` stages add a longer hold on top of the first;
  *     `createSheets(onReady)` returns `{ ready, failed, paint, dispose }`.
- * @returns `{ sync, release, onActivity, dispose }`.
+ * @returns `{ sync, release, onActivity, dispose, react, injure, recover }`.
  */
 export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manifest>, character: MascotCharacter) {
   /** Clicks this close in a row are one tickle when four of them land. */
@@ -96,10 +107,15 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
   let root: HTMLElement | null = null
   let sprite: HTMLElement | null = null
   let strip: HTMLElement | null = null
-  /** The timer that turns a still press into a long press. */
-  let pressTimer: ReturnType<typeof setTimeout> | null = null
+  /** The timers that turn a still press into its long-press stages. */
+  let pressTimers: ReturnType<typeof setTimeout>[] = []
   /** The signal reader, created when the mascot first stands somewhere. */
   let signals: ReturnType<typeof createMascotSignals> | null = null
+
+  function clearPressTimers() {
+    for (const timer of pressTimers) clearTimeout(timer)
+    pressTimers = []
+  }
 
   /**
    * Everything the mascot is doing on the page it stands on: the session it
@@ -403,17 +419,21 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     const press = { id: event.pointerId, x: event.clientX, y: event.clientY, lifted: false, longPressed: false }
     stage.press = press
     hit.setPointerCapture(event.pointerId)
-    if (pressTimer !== null) clearTimeout(pressTimer)
+    clearPressTimers()
     if (character.longPress !== undefined) {
-      const longPress = character.longPress
-      pressTimer = setTimeout(() => {
-        pressTimer = null
-        if (stage.press !== press || press.lifted) return
-        if (longPress.run(hit)) {
+      const startedAt = Date.now()
+      const arm = (hold: MascotLongPress) => {
+        const timer = setTimeout(() => {
+          pressTimers = pressTimers.filter(one => one !== timer)
+          if (stage.press !== press || press.lifted) return
+          if (!hold.run(hit)) return
           press.longPressed = true
           stage.clicks = []
-        }
-      }, longPress.holdMs)
+          if (hold.again !== undefined) arm(hold.again)
+        }, Math.max(0, hold.holdMs - (Date.now() - startedAt)))
+        pressTimers.push(timer)
+      }
+      arm(character.longPress)
     }
   }
 
@@ -421,10 +441,7 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     if (stage.press === null || stage.press.lifted || stage.press.longPressed || event.pointerId !== stage.press.id) return
     if (Math.hypot(event.clientX - stage.press.x, event.clientY - stage.press.y) < LIFT_PX) return
     stage.press.lifted = true
-    if (pressTimer !== null) {
-      clearTimeout(pressTimer)
-      pressTimer = null
-    }
+    clearPressTimers()
     stage.clicks = []
     react('drag', 'loop')
   }
@@ -436,14 +453,13 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
    */
   function endPress(event: PointerEvent): boolean | null {
     if (stage.press === null || event.pointerId !== stage.press.id) return null
-    const lifted = stage.press.lifted || stage.press.longPressed
-    if (pressTimer !== null) {
-      clearTimeout(pressTimer)
-      pressTimer = null
-    }
+    const longPressed = stage.press.longPressed
+    const lifted = stage.press.lifted || longPressed
+    clearPressTimers()
     stage.press = null
     if (lifted) {
-      stage.reaction = null
+      // A drag ends with the hand. A claimed hold owns its reaction to the end.
+      if (!longPressed) stage.reaction = null
       step()
     }
     return lifted
@@ -494,14 +510,18 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     step()
   }
 
+  /** Cut a sore spell short when the crab gets angry instead. */
+  function recover() {
+    if (stage.injury === null) return
+    stage.injury = null
+    step()
+  }
+
   /** The page shows no stand: the mascot leaves it, and its reading stops. */
   function release() {
     if (stage.timer !== null) clearTimeout(stage.timer)
     if (stage.animation !== null) stage.animation.cancel()
-    if (pressTimer !== null) {
-      clearTimeout(pressTimer)
-      pressTimer = null
-    }
+    clearPressTimers()
     bubble.leave()
     if (root !== null && root.parentNode !== null) root.parentNode.removeChild(root)
     anchorStamp.release()
@@ -521,5 +541,5 @@ export function createMascotPlayer(ctx: HostContext, ui: FeatureUi<typeof manife
     strip = null
   }
 
-  return { sync, release, onActivity, dispose, injure }
+  return { sync, release, onActivity, dispose, react, injure, recover }
 }

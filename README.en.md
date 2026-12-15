@@ -20,7 +20,7 @@ What the fork changes:
 - Inter and Noto Serif gain Cyrillic cuts, so Russian text keeps the theme's own face instead of falling back to a CJK face;
 - the README is in Russian;
 - the package is named `dsh-claude-style-russian` and uses its own routes and data directory, `$DSH_HOME/dsh-claude-style-russian/`.
-- the mascot picker gains a "Whale & crab" duo: Deepy stands on the right and the orange Clawd on the left. Hold the crab and the whale leaps across the card to flatten it. The crab then limps around bandaged for a while before it heals.
+- the mascot picker gains a "Whale & crab" duo: Deepy stands on the right and the orange Clawd on the left. Hold the crab for 0.6 s and the whale leaps across the card to flatten it; the crab then limps around bandaged for a while before it heals. Keep holding and, by 1.4 s, the crab gets furious, leaps at Deepy and beats him.
 
 ## Preview
 
